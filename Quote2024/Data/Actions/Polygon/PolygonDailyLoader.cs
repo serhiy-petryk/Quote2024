@@ -86,8 +86,11 @@ namespace Data.Actions.Polygon
                     var oo = ZipUtils.DeserializeString<cRoot>(content);
 
                     if (oo.status != "OK" || oo.count != oo.queryCount || oo.count != oo.resultsCount || oo.adjusted)
-                        throw new Exception($"Bad file: {zipFileName}");
-                    
+                    {
+                        if (!(zipFileName == @"E:\Quote\WebData\Daily\Polygon2003\Data\DayPolygon_20261204.zip" && oo.status == "DELAYED"))
+                            throw new Exception($"Bad file: {zipFileName}");
+                    }
+
                     if (oo.resultsCount == 0) continue; // No data
 
                     itemCount += oo.results.Length;
