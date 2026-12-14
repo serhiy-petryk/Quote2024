@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using SevenZip;
 
@@ -63,13 +64,24 @@ namespace Data.Helpers
             tmp.CompressDirectory(folder, zipFileName);
         }
 
+        public static void ZipStringEntries(string zipFileName, IEnumerable<(string,string)> entries)
+        {
+            // -- Very slowly: another way for 7za -> use Process/ProcessStartInfo class
+            // see https://stackoverflow.com/questions/71343454/how-do-i-use-redirectstandardinput-when-running-a-process-with-administrator-pri
+
+            var tmp = new SevenZipCompressor { ArchiveFormat = OutArchiveFormat.Zip };
+            var dict = entries.ToDictionary(a => a.Item1,
+                a => (Stream)new MemoryStream(Encoding.UTF8.GetBytes(a.Item2)));
+            tmp.CompressStreamDictionary(dict, zipFileName);
+        }
+
         public static void ZipVirtualFileEntries(string zipFileName, IEnumerable<VirtualFileEntry> entries)
         {
             // -- Very slowly: another way for 7za -> use Process/ProcessStartInfo class
             // see https://stackoverflow.com/questions/71343454/how-do-i-use-redirectstandardinput-when-running-a-process-with-administrator-pri
 
-            var tmp = new SevenZipCompressor {ArchiveFormat = OutArchiveFormat.Zip};
-            var dict = entries.ToDictionary(a=>a.Name, a=> a.Stream);
+            var tmp = new SevenZipCompressor { ArchiveFormat = OutArchiveFormat.Zip };
+            var dict = entries.ToDictionary(a => a.Name, a => a.Stream);
             tmp.CompressStreamDictionary(dict, zipFileName);
 
             foreach (var item in entries) item?.Dispose();

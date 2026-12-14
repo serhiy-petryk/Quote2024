@@ -28,10 +28,19 @@ namespace Data.Helpers
 
         private static string GetMyIpCountry()
         {
-            var response = WebClientExt.GetToBytes($"https://ipapi.co/json/", false);
+            /*
+             Service Endpoint	Free / No-Key Access	Example Response Fields	Notes
+[https://ipwho.is/](https://ipwho.is/)	Yes (no API key)	"country": "Ukraine", "country_code": "UA"	HTTPS supported out of the box; generous free tier
+[https://ipapi.co/json/](https://ipapi.co/json/)	Yes (up to ~1,000/day)	"country_name": "Ukraine", "country_code": "UA"	HTTPS supported; requires a User-Agent header in C#
+[https://api.country.is/](https://api.country.is/)	Yes (no API key)	"ip": "...", "country": "UA"	Ultra-minimal; returns ISO 2-letter country code only
+[http://ip-api.com/json/](http://ip-api.com/json/)	Yes (45 req/min)	"country": "Ukraine", "countryCode": "UA"	Free tier is HTTP-only (HTTPS requires paid key)
+             */
+
+            // var response = WebClientExt.GetToBytes($"https://ipapi.co/json/", false);
+            var response = WebClientCef.GetToString($"https://api.country.is/");
             if (response.Item1 != null)
             {
-                var oo = SpanJson.JsonSerializer.Generic.Utf8.Deserialize<cIpCountry>(response.Item1);
+                var oo = SpanJson.JsonSerializer.Generic.Utf16.Deserialize<cIpCountry>(response.Item1);
                 return oo.country;
             }
             return null;

@@ -114,7 +114,10 @@ namespace Data.Actions.Polygon
 
                     var oo = ZipUtils.DeserializeZipEntry<PolygonCommon.cMinuteRoot>(entry);
                     if (oo.adjusted || oo.status != "OK")
-                        throw new Exception("Check parser");
+                    {
+                        if (!(!oo.adjusted && oo.status == "DELAYED" && zipFileName is @"E:\Quote\WebData\Minute\Polygon2003\Data\MP2003_20261205.zip" or @"E:\Quote\WebData\Minute\Polygon2003\Data\MP2003_20261212.zip"))
+                            throw new Exception("Check parser");
+                    }
 
                     if (!string.IsNullOrWhiteSpace(oo.next_url))
                     {

@@ -21,7 +21,7 @@ namespace Data.Actions.Polygon
             var cnt = 0;
             var url = string.Format(UrlTemplate, lastDate.ToString("yyyy-MM-dd"),
                 timeStamp.Item1.ToString("yyyy-MM-dd"));
-            var virtualFileEntries = new List<VirtualFileEntry>();
+            var virtualFileEntries = new List<(string, string)>();
             var dbItems = new List<cResult>();
             if (File.Exists(zipFileName))
                 throw new Exception($"File already exist. File name: {zipFileName}");
@@ -32,15 +32,14 @@ namespace Data.Actions.Polygon
 
                 url = url + "&apiKey=" + PolygonCommon.GetApiKey2003();
 
-                var o = WebClientExt.GetToBytes(url, true);
-                if (o.Item3 != null)
+                var o = WebClientCef.GetToString(url);
+                if (o.Item2 != null)
                     throw new Exception(
-                        $"PolygonSplitsLoader: Error while download from {url}. Error message: {o.Item3.Message}");
+                        $"PolygonSplitsLoader: Error while download from {url}. Error message: {o.Item2.Message}");
 
-                var entry = new VirtualFileEntry($@"PolygonSplits_{cnt:D2}_{timeStamp.Item2}.json", o.Item1);
-                virtualFileEntries.Add(entry);
+                virtualFileEntries.Add(($@"PolygonSplits_{cnt:D2}_{timeStamp.Item2}.json", o.Item1));
 
-                var oo = ZipUtils.DeserializeBytes<cRoot>(entry.Content);
+                var oo = ZipUtils.DeserializeString<cRoot>(o.Item1);
                 dbItems.AddRange(oo.results);
 
                 if (oo.status != "OK")
@@ -51,7 +50,7 @@ namespace Data.Actions.Polygon
             }
 
             // Save to zip file
-            ZipUtils.ZipVirtualFileEntries(zipFileName, virtualFileEntries);
+            ZipUtils.ZipStringEntries(zipFileName, virtualFileEntries);
 
             if (dbItems.Count > 0)
             {

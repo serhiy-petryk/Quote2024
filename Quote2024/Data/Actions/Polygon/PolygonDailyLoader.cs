@@ -45,12 +45,12 @@ namespace Data.Actions.Polygon
                 if (!File.Exists(zipFileName))
                 {
                     var url = $@"https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/{date:yyyy-MM-dd}?adjusted=false&apiKey={PolygonCommon.GetApiKey2003()}";
-                    var o = WebClientExt.GetToBytes(url, true);
-                    if (o.Item3 != null)
-                        throw new Exception($"PolygonDailyLoader: Error while download from {url}. Error message: {o.Item3.Message}");
+                    var o = WebClientCef.GetToString(url);
+                    if (o.Item2 != null)
+                        throw new Exception($"PolygonDailyLoader: Error while download from {url}. Error message: {o.Item2.Message}");
 
                     var jsonFileName = $"DayPolygon_{date:yyyyMMdd}.json";
-                    ZipUtils.ZipVirtualFileEntries(zipFileName, new[] {new VirtualFileEntry(jsonFileName, o.Item1)});
+                    ZipUtils.ZipStringEntries(zipFileName, new[] { (jsonFileName, o.Item1) });
                 }
 
                 itemCount += ParseAndSaveToDb(zipFileName);

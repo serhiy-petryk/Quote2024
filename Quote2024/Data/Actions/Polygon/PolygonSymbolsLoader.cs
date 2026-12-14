@@ -43,24 +43,21 @@ namespace Data.Actions.Polygon
                     var folder = zipFileName.Substring(0, zipFileName.Length - 4);
                     var url = string.Format(UrlTemplate, date.ToString("yyyy-MM-dd"));
                     var cnt = 0;
-                    var virtualFileEntries = new List<VirtualFileEntry>();
+                    var virtualFileEntries = new List<(string, string)>();
                     while (url != null)
                     {
                         url = url + "&apiKey=" + PolygonCommon.GetApiKey2003();
                         var filename = folder + $@"\SymbolsPolygon_{cnt:D2}_{date:yyyyMMdd}.json";
                         Logger.AddMessage($"Downloading {cnt} data chunk into {Path.GetFileName(filename)} for {date:yyyy-MM-dd}");
 
-                        var o = WebClientExt.GetToBytes(url, true);
-                        if (o.Item3 != null)
-                            throw new Exception($"PolygonSymbolsLoader: Error while download from {url}. Error message: {o.Item3.Message}");
+                        var o = WebClientCef.GetToString(url);
+                        if (o.Item2 != null)
+                            throw new Exception($"PolygonSymbolsLoader: Error while download from {url}. Error message: {o.Item2.Message}");
 
-                        var entry = new VirtualFileEntry(Path.Combine(Path.GetFileName(folder), $@"SymbolsPolygon_{cnt:D2}_{date:yyyyMMdd}.json"), o.Item1);
-                        virtualFileEntries.Add(entry);
+                        virtualFileEntries.Add((Path.Combine(Path.GetFileName(folder), $@"SymbolsPolygon_{cnt:D2}_{date:yyyyMMdd}.json"), o.Item1));
 
-                        var oo = ZipUtils.DeserializeBytes<cRoot>(entry.Content);
-                        /*File.WriteAllText(Path.Combine(folder, $@"SymbolsPolygon_{cnt:D2}_{date:yyyyMMdd}.json"), (byte[])o);
-
-                        var oo = JsonConvert.DeserializeObject<cRoot>((string)o);*/
+                        var oo = ZipUtils.DeserializeString<cRoot>(o.Item1);
+                        
                         if (oo.status != "OK")
                             throw new Exception($"Wrong status of response! Status is '{oo.status}'");
 
@@ -68,7 +65,7 @@ namespace Data.Actions.Polygon
                         cnt++;
                     }
 
-                    ZipUtils.ZipVirtualFileEntries(zipFileName, virtualFileEntries);
+                    ZipUtils.ZipStringEntries(zipFileName, virtualFileEntries);
                     itemCount += ParseAndSaveToDb(zipFileName);
                 }
             }
