@@ -163,7 +163,7 @@ namespace Data.Actions.StockAnalysis
                 json = json.Replace(kvp.Key, kvp.Value);
 
             var oo = ZipUtils.DeserializeString<cData>(json);
-            var rows = oo.pagination?.perPage ?? oo.fullCount;
+            var rows = oo.pagination?.perPage ?? oo.fullCount; // new format after 2026-12-10
             if (rows != oo.data.Length)
                 throw new Exception("Check data Deserializator for StockAnalysisActions");
 
