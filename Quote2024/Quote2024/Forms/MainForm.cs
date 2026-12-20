@@ -93,6 +93,8 @@ namespace Quote2024.Forms
             // Data.Actions.Wikipedia.WikipediaIndexLoader.ParseAndSaveToDbAllFiles();
             // Data.Actions.Investing.InvestingSplitsLoader.ParseZipAndSaveToDb(@"E:\Quote\WebData\Splits\Investing\InvestingSplits_20260830.zip");
             // Data.Actions.Investing.InvestingSplitsLoader.ParseZipAndSaveToDb(@"E:\Quote\WebData\Splits\Investing\InvestingSplits_20260814.zip");
+            // Data.Actions.StockAnalysis.StockAnalysisActions.ParseAndSaveToDb(@"E:\Quote\WebData\Splits\StockAnalysis\Actions\StockAnalysisActions_20261115.zip", true);
+            // Data.Actions.StockAnalysis.StockAnalysisActions.ParseAndSaveToDb(@"E:\Quote\WebData\Splits\StockAnalysis\Actions\StockAnalysisActions_20261219.zip", false);
 
             sw.Stop();
             var d1 = sw.ElapsedMilliseconds;

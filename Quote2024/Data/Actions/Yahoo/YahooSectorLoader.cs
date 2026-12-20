@@ -132,7 +132,7 @@ namespace Data.Actions.Yahoo
                                 Date = dateKey,
                                 YahooSymbol = item.symbol,
                                 Name = name,
-                                Sector = item.instrumentInfo?.technicalEvents.sector ?? item.companySnapshot?.sectorInfo,
+                                Sector = item.instrumentInfo?.technicalEvents?.sector ?? item.companySnapshot?.sectorInfo,
                                 TimeStamp = timeStamp
                             };
                             if (string.IsNullOrEmpty(dbItem.Sector))

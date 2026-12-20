@@ -131,7 +131,7 @@ namespace Data.Actions.StockAnalysis
         {
             { "{date:\"", "{\"date\":\"" }, { ",type:\"", ",\"type\":\"" }, { ",symbol:\"", ",\"symbol\":\"" },
             { ",name:\"", ",\"name\":\"" }, { ",other:\"", ",\"other\":\"" }, { ",text:\"", ",\"text\":\"" },
-            { ",fullCount:", ",\"fullCount\":" }, { "{data:[", "{\"data\":[" }
+            { ",fullCount:", ",\"fullCount\":" }, { ",pagination:", ",\"pagination\":" }, { "{total:", "{\"total\":" }, { ",page:", ",\"page\":" }, { ",perPage:", ",\"perPage\":" }, { "{data:[", "{\"data\":[" }
         };
 
         public static string GetJsonContent()
@@ -155,13 +155,16 @@ namespace Data.Actions.StockAnalysis
 
             var i2 = content.IndexOf(",fullCount:", i1, StringComparison.InvariantCulture);
             i2 = content.IndexOf("}", i2 + 10, StringComparison.InvariantCulture);
+            if (content.Substring(i2 + 1, 1) == "}")
+                i2 += 1;
             var jsonOriginal = "{" + content.Substring(i1 + 1, i2 - i1);
             var json = jsonOriginal;
             foreach (var kvp in _decoder)
                 json = json.Replace(kvp.Key, kvp.Value);
 
             var oo = ZipUtils.DeserializeString<cData>(json);
-            if (oo.fullCount != oo.data.Length)
+            var rows = oo.pagination?.perPage ?? oo.fullCount;
+            if (rows != oo.data.Length)
                 throw new Exception("Check data Deserializator for StockAnalysisActions");
 
             foreach (var item in oo.data)
@@ -214,6 +217,7 @@ namespace Data.Actions.StockAnalysis
             public object props;
             public cItem[] data;
             public int fullCount;
+            public cPagination pagination;
         }
         public class cItem
         {
@@ -230,6 +234,13 @@ namespace Data.Actions.StockAnalysis
             public string pName => string.IsNullOrWhiteSpace(name) ? null : name;
 
             public override string ToString() => $"{pDate:yyyy-MM-dd}, {pSymbol}, {type}, {pOther}, {text}";
+        }
+
+        public class cPagination
+        {
+            public int total;
+            public int page;
+            public int perPage;
         }
         #endregion
     }
