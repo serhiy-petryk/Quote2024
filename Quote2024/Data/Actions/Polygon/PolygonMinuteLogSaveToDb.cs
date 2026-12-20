@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -115,7 +116,9 @@ namespace Data.Actions.Polygon
                     var oo = ZipUtils.DeserializeZipEntry<PolygonCommon.cMinuteRoot>(entry);
                     if (oo.adjusted || oo.status != "OK")
                     {
-                        if (!(!oo.adjusted && oo.status == "DELAYED" && zipFileName is @"E:\Quote\WebData\Minute\Polygon2003\Data\MP2003_20261205.zip" or @"E:\Quote\WebData\Minute\Polygon2003\Data\MP2003_20261212.zip"))
+                        var sFileDate = Path.GetFileNameWithoutExtension(zipFileName).Split('_')[1];
+                        var fileDate = DateTime.ParseExact(sFileDate, "yyyyMMdd", CultureInfo.InvariantCulture);
+                        if (!(!oo.adjusted && oo.status == "DELAYED" && fileDate > new DateTime(2026, 12, 1)))
                             throw new Exception("Check parser");
                     }
 

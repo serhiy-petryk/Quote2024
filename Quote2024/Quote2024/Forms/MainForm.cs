@@ -95,6 +95,7 @@ namespace Quote2024.Forms
             // Data.Actions.Investing.InvestingSplitsLoader.ParseZipAndSaveToDb(@"E:\Quote\WebData\Splits\Investing\InvestingSplits_20260814.zip");
             // Data.Actions.StockAnalysis.StockAnalysisActions.ParseAndSaveToDb(@"E:\Quote\WebData\Splits\StockAnalysis\Actions\StockAnalysisActions_20261115.zip", true);
             // Data.Actions.StockAnalysis.StockAnalysisActions.ParseAndSaveToDb(@"E:\Quote\WebData\Splits\StockAnalysis\Actions\StockAnalysisActions_20261219.zip", false);
+            // Data.Actions.Polygon.PolygonMinuteLogSaveToDb.ProcessZipFile(@"E:\Quote\WebData\Minute\Polygon2003\Data\MP2003_20261128.zip", new List<string>());
 
             sw.Stop();
             var d1 = sw.ElapsedMilliseconds;
